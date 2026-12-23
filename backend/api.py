@@ -1,3 +1,4 @@
+
 import json
 from threading import Lock
 from typing import Any
@@ -12,6 +13,8 @@ from pydantic import BaseModel, Field
 import main as agent
 
 app = FastAPI(title="Restaurant AI Agent API")
+
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -19,6 +22,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://table-and-thyme-nine.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
@@ -58,6 +62,7 @@ class ChatResponse(BaseModel):
 def _new_state(message: str, previous_messages=None) -> dict[str, Any]:
     messages = list(previous_messages or [])
     messages.append(HumanMessage(content=message))
+
     return {
         "customer_input": message,
         "messages": messages,
@@ -82,39 +87,63 @@ def health() -> dict[str, str]:
 def get_menu() -> MenuResponse:
     with _session_lock:
         items = [
-            MenuItem(dish=dish, price=data["price"], available=data["available"])
+            MenuItem(
+                dish=dish,
+                price=data["price"],
+                available=data["available"],
+            )
             for dish, data in agent.menu.items()
         ]
+
     return MenuResponse(items=items)
 
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
     message = request.message.strip()
+
     if not message:
-        raise HTTPException(status_code=422, detail="Message must not be blank.")
+        raise HTTPException(
+            status_code=422,
+            detail="Message must not be blank.",
+        )
 
     conversation_id = request.conversation_id or str(uuid4())
 
     with _session_lock:
         existing_state = _sessions.get(conversation_id)
+
         if existing_state is None:
             if request.conversation_id is not None:
-                raise HTTPException(status_code=404, detail="Conversation not found.")
+                raise HTTPException(
+                    status_code=404,
+                    detail="Conversation not found.",
+                )
+
             state = _new_state(message)
             message_start = len(state["messages"])
-        elif existing_state.get("final_result") in {"COMPLETED", "FAILED"}:
-            state = _new_state(message, existing_state["messages"])
+
+        elif existing_state.get("final_result") in {
+            "COMPLETED",
+            "FAILED",
+        }:
+            state = _new_state(
+                message,
+                existing_state["messages"],
+            )
             message_start = len(existing_state["messages"])
+
         else:
             state = dict(existing_state)
             message_start = len(state["messages"])
+
             awaiting_input = state.get("awaiting_input")
 
             if awaiting_input == "partial_confirmation":
                 state["pending_input"] = message
                 state["resume_node"] = "partial_order"
                 state["awaiting_input"] = None
+
             elif awaiting_input == "order":
                 state["customer_input"] = message
                 state["messages"] = [
@@ -123,32 +152,49 @@ def chat(request: ChatRequest) -> ChatResponse:
                 ]
                 state["resume_node"] = "understand_order"
                 state["awaiting_input"] = None
+
             else:
                 raise HTTPException(
                     status_code=409,
-                    detail="This conversation is not waiting for a customer response.",
+                    detail=(
+                        "This conversation is not waiting "
+                        "for a customer response."
+                    ),
                 )
 
         try:
             result = agent.app.invoke(state)
+
         except json.JSONDecodeError as error:
             raise HTTPException(
                 status_code=502,
-                detail="The language model returned an invalid order response.",
+                detail=(
+                    "The language model returned an invalid "
+                    "order response."
+                ),
             ) from error
+
         except APIError as error:
             raise HTTPException(
                 status_code=502,
-                detail="The language model service could not process the request.",
+                detail=(
+                    "The language model service could not "
+                    "process the request."
+                ),
             ) from error
 
         _sessions[conversation_id] = result
 
     new_messages = result["messages"][message_start:]
+
     responses = [
-        item.content for item in new_messages if isinstance(item, AIMessage)
+        item.content
+        for item in new_messages
+        if isinstance(item, AIMessage)
     ]
+
     order = result.get("order")
+
     if not isinstance(order, dict) or not order.get("success"):
         order = None
 
