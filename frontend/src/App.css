@@ -1,0 +1,516 @@
+#root {
+  min-height: 100vh;
+}
+
+.app-shell {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 0 0 28px;
+}
+
+.topbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand em {
+  color: var(--terracotta);
+  font-weight: 400;
+}
+
+.brand-mark,
+.assistant-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--terracotta);
+  color: #211a17;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
+}
+
+.service-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.service-status span,
+.online-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5d8a65;
+}
+
+.welcome {
+  padding: 54px 0 38px;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: var(--terracotta);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.65px;
+}
+
+.welcome h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 500;
+  letter-spacing: -1.6px;
+  line-height: 1.08;
+}
+
+.welcome-copy {
+  max-width: 470px;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.chat-card,
+.menu-card,
+.bill-card {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 18%);
+}
+
+.chat-card {
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card-heading,
+.side-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-heading {
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.card-heading h2,
+.side-heading h2,
+.bill-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.card-heading .eyebrow,
+.side-heading .eyebrow,
+.bill-card .eyebrow {
+  margin-bottom: 5px;
+}
+
+.conversation {
+  flex: 1;
+  min-height: 290px;
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 22px 20px;
+  background:
+    radial-gradient(ellipse at 75% 15%, rgb(217 139 112 / 8%), transparent 48%),
+    var(--conversation);
+}
+
+.message-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  margin: 0 0 15px;
+}
+
+.message-row.user {
+  justify-content: flex-end;
+}
+
+.assistant-avatar {
+  width: 27px;
+  height: 27px;
+  font-size: 13px;
+}
+
+.message-bubble {
+  max-width: min(82%, 480px);
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 13px 13px 13px 3px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message-row.user .message-bubble {
+  border-radius: 13px 13px 3px 13px;
+  background: var(--terracotta);
+  color: #211a17;
+}
+
+.message-row.error .message-bubble {
+  border: 1px solid var(--error-border);
+  background: var(--error-surface);
+  color: var(--error-text);
+}
+
+.loading-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 48px;
+  min-height: 20px;
+}
+
+.loading-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d6a18b;
+  animation: pulse 1s infinite ease-in-out;
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes pulse {
+  0%, 60%, 100% { opacity: 0.35; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+.composer {
+  display: flex;
+  gap: 10px;
+  padding: 14px 18px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.composer input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  padding: 12px 13px;
+  background: var(--input-surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.composer input:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgb(217 139 112 / 14%);
+}
+
+.composer input:disabled {
+  background: var(--disabled-surface);
+}
+
+.composer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 17px;
+  background: var(--terracotta);
+  color: #211a17;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.composer button:disabled,
+.refresh-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.composer button:not(:disabled):hover {
+  background: var(--terracotta-hover);
+}
+
+.chat-hint {
+  margin: 0;
+  padding: 0 20px 14px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.inline-error {
+  margin: 0;
+  padding: 3px 20px 10px;
+  color: var(--error-text);
+  font-size: 12px;
+}
+
+.side-column {
+  display: grid;
+  gap: 16px;
+}
+
+.menu-card,
+.bill-card {
+  padding: 20px;
+}
+
+.refresh-button {
+  width: 33px;
+  height: 33px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--input-surface);
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.refresh-button:hover:not(:disabled) {
+  color: var(--terracotta);
+  border-color: var(--terracotta);
+}
+
+.menu-list {
+  list-style: none;
+  margin: 17px 0 0;
+  padding: 0;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.menu-item > div {
+  display: grid;
+  gap: 3px;
+}
+
+.dish-name {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 15px;
+  text-transform: capitalize;
+}
+
+.dish-stock,
+.muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dish-price {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bill-card h2 {
+  margin-bottom: 18px;
+}
+
+.bill-line,
+.bill-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.bill-total {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.bill-total strong {
+  color: var(--terracotta);
+  font-size: 17px;
+}
+
+.bill-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.bill-card .muted {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.text-button {
+  border: 0;
+  padding: 8px 0 0;
+  background: none;
+  color: var(--terracotta);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.kitchen-note {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+}
+
+.kitchen-note span {
+  margin-right: 6px;
+  color: var(--terracotta);
+}
+
+footer {
+  padding-top: 35px;
+  color: #9c9186;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+footer span {
+  padding: 0 6px;
+  color: var(--terracotta);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    width: min(100% - 28px, 560px);
+  }
+
+  .topbar {
+    height: 68px;
+  }
+
+  .service-status {
+    font-size: 0;
+  }
+
+  .service-status span {
+    width: 9px;
+    height: 9px;
+  }
+
+  .welcome {
+    padding: 38px 0 27px;
+  }
+
+  .welcome h1 {
+    letter-spacing: -1px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-card {
+    min-height: 470px;
+  }
+
+  .conversation {
+    max-height: 400px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell {
+    width: calc(100% - 20px);
+  }
+
+  .card-heading {
+    padding: 18px 15px 15px;
+  }
+
+  .card-heading h2 {
+    font-size: 17px;
+  }
+
+  .conversation {
+    padding: 17px 12px;
+  }
+
+  .composer {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .composer button {
+    padding: 0 12px;
+  }
+}
